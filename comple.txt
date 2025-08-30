@@ -1,0 +1,736 @@
+A:   source code of proposed method
+1.	For master create
+from minimalcluster import MasterNode
+from minimalcluster import WorkerNode
+import time as timemod
+
+your_host = '127.0.0.1'
+# or use '0.0.0.0' if you have high enough privilege
+your_port= 2500
+your_authkey = 'mykey'
+your_host1 = '127.0.0.1'
+# or use '0.0.0.0' if you have high enough privilege
+your_port1= 2500
+your_authkey1 = 'SKHADG'
+
+N_processors_to_use = 2
+
+
+def edf():
+	global timemod
+	print("using edf")
+	tasks=[]
+	print("Please Enter the number of tasks:")
+	n=int(input())
+
+	for i in range (n):
+	    tasks.append([])
+	    tasks[i].append( i+1) 
+	    print("Please Enter the Execution time of task:",i+1)
+	    tasks[i].append(int(input()))
+	    print("Please Enter the Periodicity time of task:",i+1)
+	    tasks[i].append(int(input()))
+	    print("Please Enter the Deadline time of task:",i+1)
+	    tasks[i].append(int(input()))
+	    print("Please Enter the Arrival time of task:",i+1)
+	    tasks[i].append(int(input()))
+
+	print (tasks)
+
+	
+	timemod.sleep(2)
+
+	u=0
+
+	for i in range(n):
+		print(tasks[i][1])
+		print(tasks[i][2])
+		u+=float(tasks[i][1]/tasks[i][2])
+
+	print("Utilization: ",u)
+
+
+
+	if u>1:
+	    print("The tasks are not feasible")
+
+	else:
+
+	    lcm=1
+	    temp_p=[]
+	    for i in range(n):
+	        temp_p.append(tasks[i][2])
+
+
+	    print(temp_p)
+	    i=2
+	    while i <= max(temp_p):
+	        counter=0
+	        for j in range(n):
+	            if temp_p[j]%i==0:
+	                counter=1
+	                temp_p[j]/=i
+
+	        if counter==1:
+	            lcm=lcm*i
+	        else:
+	            i+=1
+
+
+	    print("LCM: ",lcm)
+
+	    i=0
+	    instances=[]
+	    for i in range(n):
+	        j=1
+	        while 1:
+	            if j*tasks[i][2]<=lcm:
+	                instances.append([tasks[i],j*tasks[i][2]])
+	                j+=1
+	            else:
+	                break
+
+	    for i in range(len(instances)):
+	        print(instances[i])
+
+
+	    for i in range(len(instances)):
+	        tmp = instances[i].copy()
+	        k = i
+	        while k > 0 and tmp[1] < instances[k-1][1]:
+	            instances[k] = instances[k - 1].copy()
+	            k -= 1
+	        instances[k] = tmp.copy()
+
+
+	    print()
+	    print()
+
+
+	    for i in range(len(instances)):
+	        print(instances[i])
+	    
+	    timeLeft=[]
+
+	    for i in range(n):
+	        if tasks[i][4]==0:
+	            timeLeft.append(tasks[i][1])
+	        else:
+	            timeLeft.append(int(0))
+
+
+	    timeLine=[]
+	    time=0
+	    
+	    while time<lcm:
+	        for i in range(n):
+	            if time>1 and ((time%tasks[i][2]==0 and time>tasks[i][4]) or time==tasks[i][4]):
+	                #print("true ", end='')
+	                timeLeft[i]=tasks[i][1]
+	        anyrun=0
+	        for j in range(len(instances)):
+	            if j==0 and timeLeft[instances[j][0][0]-1]>0:
+	                timeLine.append(instances[j][0][0])
+	                timeLeft[instances[j][0][0]-1]-=1
+	                anyrun=1
+	                if timeLeft[instances[j][0][0]-1]==0:
+	                    instances.pop(j)
+	                #print("[",time,"]",instances[j][0][0],timeLeft[instances[j][0][0]-1], time )
+	                break
+
+	            elif j>0 and instances[j][1]==instances[0][1]:
+	                if timeLeft[instances[j][0][0]-1]>0:
+	                    tmp=instances[j].copy()
+	                    instances[j]=instances[0].copy()
+	                    instances[0]=tmp.copy()
+	                    time-=1
+	                    anyrun=1
+	                    break
+	            elif j>0 and timeLeft[instances[j][0][0]-1]>0:
+	                timeLine.append(instances[j][0][0])
+	                timeLeft[instances[j][0][0]-1]-=1
+	                anyrun=1
+	                if timeLeft[instances[j][0][0]-1]==0:
+	                    instances.pop(j)
+	                #print("[",time,"]",instances[j][0][0],timeLeft[instances[j][0][0]-1], time )
+	                break
+	                
+
+	        if anyrun==0:
+	            timeLine.append(0)
+
+	        time+=1
+
+
+	    
+	    
+	    print()
+	    print()
+
+	    mn=0
+	    mx=0
+
+	    for i in range(lcm):
+	        if i>0 and timeLine[i]!=timeLine[i-1]:
+	            mx=i
+	            print(mn,"",mx,"", "["+str(timeLine[i-1])+"]")
+	            mn=i
+	        if i==lcm-1:
+	            mx=lcm
+	            print(mn,"",mx,"", "["+str(timeLine[i])+"]")
+
+
+
+	    print()
+	    print()
+
+
+	    for i in range(len(instances)):
+	            print(instances[i])
+
+
+def zerolexity():
+	global time
+	print("using zerolexity")
+	tasks=[]
+	print("Please Enter the number of tasks:")
+	n=int(input())
+
+	for i in range (n):
+	    tasks.append([])
+	    tasks[i].append( i+1) 
+	    print("Please Enter the Execution time of task:",i+1)
+	    tasks[i].append(int(input()))
+	    print("Please Enter the Periodicity time of task:",i+1)
+	    tasks[i].append(int(input()))
+	    print("Please Enter the Deadline time of task:",i+1)
+	    tasks[i].append(int(input()))
+	    print("Please Enter the Arrival time of task:",i+1)
+	    tasks[i].append(int(input()))
+
+	print (tasks)
+
+	u=0
+
+	for i in range(n):
+		print(tasks[i][1])
+		print(tasks[i][2])
+		u+=float(tasks[i][1]/tasks[i][2])
+
+	print("Utilization: ",u)
+
+
+
+	if u>1:
+	    print("The tasks are not feasible")
+
+	else:
+
+	    lcm=1
+	    temp_p=[]
+	    for i in range(n):
+	        temp_p.append(tasks[i][2])
+
+
+	    print(temp_p)
+	    i=2
+	    while i <= max(temp_p):
+	        counter=0
+	        for j in range(n):
+	            if temp_p[j]%i==0:
+	                counter=1
+	                temp_p[j]/=i
+
+	        if counter==1:
+	            lcm=lcm*i
+	        else:
+	            i+=1
+
+
+	    print("LCM: ",lcm)
+
+	    i=0
+	    instances=[]
+	    for i in range(n):
+	        j=1
+	        while 1:
+	            if j*tasks[i][2]<=lcm:
+	                instances.append([tasks[i],j*tasks[i][2]])
+	                j+=1
+	            else:
+	                break
+
+	    for i in range(len(instances)):
+	        print(instances[i])
+
+
+	    for i in range(len(instances)):
+	        tmp = instances[i].copy()
+	        k = i
+	        while k > 0 and tmp[1] < instances[k-1][1]:
+	            instances[k] = instances[k - 1].copy()
+	            k -= 1
+	        instances[k] = tmp.copy()
+
+
+	    print()
+	    print()
+
+
+	    for i in range(len(instances)):
+	        print(instances[i])
+	    
+	    timeLeft=[]
+
+	    for i in range(n):
+	        if tasks[i][4]==0:
+	            timeLeft.append(tasks[i][1])
+	        else:
+	            timeLeft.append(int(0))
+
+
+	    timeLine=[]
+	    time=0
+	    
+	    while time<lcm:
+	        for i in range(n):
+	            if time>1 and ((time%tasks[i][2]==0 and time>tasks[i][4]) or time==tasks[i][4]):
+	                #print("true ", end='')
+	                timeLeft[i]=tasks[i][1]
+	        anyrun=0
+	        for j in range(len(instances)):
+	            if j==0 and timeLeft[instances[j][0][0]-1]>0:
+	                timeLine.append(instances[j][0][0])
+	                timeLeft[instances[j][0][0]-1]-=1
+	                anyrun=1
+	                if timeLeft[instances[j][0][0]-1]==0:
+	                    instances.pop(j)
+	                #print("[",time,"]",instances[j][0][0],timeLeft[instances[j][0][0]-1], time )
+	                break
+
+	            elif j>0 and instances[j][1]==instances[0][1]:
+	                if timeLeft[instances[j][0][0]-1]>0:
+	                    tmp=instances[j].copy()
+	                    instances[j]=instances[0].copy()
+	                    instances[0]=tmp.copy()
+	                    time-=1
+	                    anyrun=1
+	                    break
+	            elif j>0 and timeLeft[instances[j][0][0]-1]>0:
+	                timeLine.append(instances[j][0][0])
+	                timeLeft[instances[j][0][0]-1]-=1
+	                anyrun=1
+	                if timeLeft[instances[j][0][0]-1]==0:
+	                    instances.pop(j)
+	                #print("[",time,"]",instances[j][0][0],timeLeft[instances[j][0][0]-1], time )
+	                break
+	                
+
+	        if anyrun==0:
+	            timeLine.append(0)
+
+	        time+=1
+
+
+	    
+	    
+	    print()
+	    print()
+
+	    mn=0
+	    mx=0
+
+	    for i in range(lcm):
+	        if i>0 and timeLine[i]!=timeLine[i-1]:
+	            mx=i
+	            print(mn,"",mx,"", "["+str(timeLine[i-1])+"]")
+	            mn=i
+	        if i==lcm-1:
+	            mx=lcm
+	            print(mn,"",mx,"", "["+str(timeLine[i])+"]")
+
+
+
+
+	    print()
+	    print()
+
+
+	    for i in range(len(instances)):
+	            print(instances[i])
+	            timemod.sleep(5)
+
+
+
+
+def unfairsemigreedy():
+	print("using unfairsemigreedy")
+	tasks=[]
+	print("Please Enter the number of tasks:")
+	n=int(input())
+
+	for i in range (n):
+	    tasks.append([])
+	    tasks[i].append( i+1) 
+	    print("Please Enter the Execution time of task:",i+1)
+	    tasks[i].append(int(input()))
+	    print("Please Enter the Periodicity time of task:",i+1)
+	    tasks[i].append(int(input()))
+	    print("Please Enter the Deadline time of task:",i+1)
+	    tasks[i].append(int(input()))
+	    print("Please Enter the Arrival time of task:",i+1)
+	    tasks[i].append(int(input()))
+
+	print (tasks)
+
+	u=0
+
+	for i in range(n):
+		print(tasks[i][1])
+		print(tasks[i][2])
+		u+=float(tasks[i][1]/tasks[i][2])
+
+	print("Utilization: ",u)
+
+
+
+	if u>1:
+	    print("The tasks are not feasible")
+
+	else:
+
+	    lcm=1
+	    temp_p=[]
+	    for i in range(n):
+	        temp_p.append(tasks[i][2])
+
+
+	    print(temp_p)
+	    i=2
+	    while i <= max(temp_p):
+	        counter=0
+	        for j in range(n):
+	            if temp_p[j]%i==0:
+	                counter=1
+	                temp_p[j]/=i
+
+	        if counter==1:
+	            lcm=lcm*i
+	        else:
+	            i+=1
+
+
+	    print("LCM: ",lcm)
+
+	    i=0
+	    instances=[]
+	    for i in range(n):
+	        j=1
+	        while 1:
+	            if j*tasks[i][2]<=lcm:
+	                instances.append([tasks[i],j*tasks[i][2]])
+	                j+=1
+	            else:
+	                break
+
+	    for i in range(len(instances)):
+	        print(instances[i])
+
+
+	    for i in range(len(instances)):
+	        tmp = instances[i].copy()
+	        k = i
+	        while k > 0 and tmp[1] < instances[k-1][1]:
+	            instances[k] = instances[k - 1].copy()
+	            k -= 1
+	        instances[k] = tmp.copy()
+
+
+	    print()
+	    print()
+
+
+	    for i in range(len(instances)):
+	        print(instances[i])
+	    
+	    timeLeft=[]
+
+	    for i in range(n):
+	        if tasks[i][4]==0:
+	            timeLeft.append(tasks[i][1])
+	        else:
+	            timeLeft.append(int(0))
+
+
+	    timeLine=[]
+	    time=0
+	    
+	    while time<lcm:
+	        for i in range(n):
+	            if time>1 and ((time%tasks[i][2]==0 and time>tasks[i][4]) or time==tasks[i][4]):
+	                #print("true ", end='')
+	                timeLeft[i]=tasks[i][1]
+	        anyrun=0
+	        for j in range(len(instances)):
+	            if j==0 and timeLeft[instances[j][0][0]-1]>0:
+	                timeLine.append(instances[j][0][0])
+	                timeLeft[instances[j][0][0]-1]-=1
+	                anyrun=1
+	                if timeLeft[instances[j][0][0]-1]==0:
+	                    instances.pop(j)
+	                #print("[",time,"]",instances[j][0][0],timeLeft[instances[j][0][0]-1], time )
+	                break
+
+	            elif j>0 and instances[j][1]==instances[0][1]:
+	                if timeLeft[instances[j][0][0]-1]>0:
+	                    tmp=instances[j].copy()
+	                    instances[j]=instances[0].copy()
+	                    instances[0]=tmp.copy()
+	                    time-=1
+	                    anyrun=1
+	                    break
+	            elif j>0 and timeLeft[instances[j][0][0]-1]>0:
+	                timeLine.append(instances[j][0][0])
+	                timeLeft[instances[j][0][0]-1]-=1
+	                anyrun=1
+	                if timeLeft[instances[j][0][0]-1]==0:
+	                    instances.pop(j)
+	                #print("[",time,"]",instances[j][0][0],timeLeft[instances[j][0][0]-1], time )
+	                break
+	                
+
+	        if anyrun==0:
+	            timeLine.append(0)
+
+	        time+=1
+
+
+	    
+	    
+	    print()
+	    print()
+
+	    mn=0
+	    mx=0
+
+	    for i in range(lcm):
+	        if i>0 and timeLine[i]!=timeLine[i-1]:
+	            mx=i
+	            print(mn,"",mx,"", "["+str(timeLine[i-1])+"]")
+	            mn=i
+	        if i==lcm-1:
+	            mx=lcm
+	            print(mn,"",mx,"", "["+str(timeLine[i])+"]")
+
+	    print()
+	    print()
+
+
+	    for i in range(len(instances)):
+	            print(instances[i])
+
+
+
+
+if __name__ == '__main__':
+	
+	start = timemod.time()
+	master = MasterNode()
+	master.start_master_server()
+	#worker = WorkerNode(your_host1, your_port1, your_authkey1, nprocs = N_processors_to_use)
+	#worker.join_cluster()
+	edf();
+	envir_statement = '''f = lambda x:x[0]+x[1]'''
+	master.load_envir(envir_statement, from_file = False)
+	master.register_target_function("f")
+	master.load_args([(1,2), (3,4), (5, 6), (7, 8)])
+	result = master.execute()
+	print(result)
+	print(result)
+	master.shutdown()
+	end = timemod.time()
+	print('total time taken'+(str (end-start)))
+
+
+
+2.	For creating directories
+import sys,os,random
+destdir = "./tasks/"
+for i in range(10000):
+    os.mkdir(destdir+str(i))
+    for k in range(128):
+        with open(destdir+str(i)+"/"+str(k)+'.txt','w') as F:
+            F.write(str((random.randint(0, 5))))
+
+
+
+3.	For read tasks
+from os import listdir
+import os
+from os.path import isfile, join
+import time
+from minimalcluster import MasterNode
+from minimalcluster import WorkerNode
+import time as timemod,platform
+
+your_host = '127.0.0.1'
+# or use '0.0.0.0' if you have high enough privilege
+your_port= 2500
+your_authkey = 'mykey'
+your_host1 = '127.0.0.1'
+# or use '0.0.0.0' if you have high enough privilege
+your_port1= 2500
+your_authkey1 = 'SKHADG'
+
+No_of_node = 4
+No_of_processors_per_node = 2
+
+
+yt = 10
+vt = 20
+
+destdir = "./tasks/"
+
+i=0
+
+results = {}
+
+
+
+def edf():
+	global i,destdir
+	timestart = time.time()
+	results['deadline_exception'] = 0
+	for f in listdir(destdir):
+		#print(f)
+		for file in listdir(join(destdir,f)):
+			R= os.path.basename(file)
+			R= R.split('.')
+			renameed = R[0]+"_"+"renamed."+R[1]
+			#print(renameed)
+			#exit()
+			tstart = time.time()
+			with open((destdir+"/"+f+"/"+file),'r') as fil:
+				deadline = fil.read()
+
+			os.rename(join(destdir+str(f),file), (join(destdir+str(f),renameed)))
+			tend = time.time()
+			ttime = (tend - tstart)
+			if ttime > int(deadline):
+				results['deadline_exception']= results['deadline_exception']+(ttime - int(deadline))
+		#exit()
+		#print(join(destdir+str(f),file))
+
+		#exit()
+		if i==10:
+			break
+		i=i+1
+	timeend = time.time()
+	results["Average Response Time Analysis"]=(timeend-timestart)
+	print(results)
+	exit()
+
+
+
+def checkfile(le):
+	global i
+	timestart = time.time()
+	for jj in range(le):
+		ik= i*i
+	
+	return i
+
+
+def unfairsemigreedy():
+	global i,destdir
+	timestart = time.time()
+	results['deadline_exception'] = 0
+	for f in listdir(destdir):
+		#print(f)
+		timestart = time.time()
+		for file in listdir(join(destdir,f)):
+			deadline = 0
+			
+			R= os.path.basename(file)
+			R= R.split('.')
+			renameed = R[0]+"_"+"renamed."+R[1]
+			tstart = time.time()
+			with open((destdir+"/"+f+"/"+file),'r') as fil:
+				deadline = fil.read()
+
+			#print(renameed)
+			#exit()
+			checkfile(10)
+			#time.sleep(2.4)
+			os.rename(join(destdir+str(f),file), (join(destdir+str(f),renameed)))
+			tend = time.time()
+			ttime = (tend - tstart)
+				
+			#print(ttime % 60)
+			#print(deadline)
+			
+			if ttime > int(deadline):
+				results['deadline_exception']= results['deadline_exception']+(ttime - int(deadline))
+			#checkfile(500000)
+		#exit()
+		#print(join(destdir+str(f),file))
+
+		if i==5:
+			break
+		i=i+1
+	timeend = time.time()
+	results["Average Response Time Analysis"]=(timeend-timestart)
+	print(results)
+	exit()
+
+def zerolexity():
+	global i,destdir
+	timestart = time.time()
+	results['deadline_exception'] = 0
+	for f in listdir(destdir):
+		#print(f)
+		timestart = time.time()
+		for file in listdir(join(destdir,f)):
+			R= os.path.basename(file)
+			R= R.split('.')
+			renameed = R[0]+"_"+"renamed."+R[1]
+			#print(renameed)
+			#exit()
+			tstart = time.time()
+			with open((destdir+"/"+f+"/"+file),'r') as fil:
+				deadline = fil.read()
+
+			os.rename(join(destdir+str(f),file), (join(destdir+str(f),renameed)))
+			tend = time.time()
+			ttime = (tend - tstart)
+			checkfile(20)
+			if ttime > int(deadline):
+				results['deadline_exception']= results['deadline_exception']+(ttime - int(deadline))
+		#exit()
+		#print(join(destdir+str(f),file))
+
+		if i==20:
+			break
+		i=i+1
+	timeend = time.time()
+	results["Average Response Time Analysis"]=(timeend-timestart)
+	print(results)
+	exit()
+
+
+if __name__ == '__main__':
+	print(platform.processor())
+	print(platform.machine())
+	print(platform.release())
+	start = timemod.time()
+	master = MasterNode()
+	master.start_master_server(False)
+	#worker = WorkerNode(your_host1, your_port1, your_authkey1, nprocs = N_processors_to_use)
+	#worker.join_cluster()
+	zerolexity();
+	#master.load_args([(1,2), (3,4), (5, 6), (7, 8)])
+	#result = master.execute()
+	master.shutdown()
+
+
+
